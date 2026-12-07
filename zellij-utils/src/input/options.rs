@@ -659,6 +659,14 @@ pub struct Options {
     )]
     #[serde(default)]
     pub mode_hints_when_bars_hidden: Option<bool>,
+
+    #[clap(
+        long,
+        value_parser,
+        help = "Whether to show the locked mode's keys in a corner while a bar that would show them is hidden (true or false). Other modes still follow mode_hints_when_bars_hidden. Default is true"
+    )]
+    #[serde(default)]
+    pub locked_mode_hint: Option<bool>,
 }
 
 #[derive(ValueEnum, Deserialize, Serialize, Debug, Clone, Copy, PartialEq)]
@@ -878,6 +886,7 @@ impl Options {
         let mode_hints_when_bars_hidden = other
             .mode_hints_when_bars_hidden
             .or(self.mode_hints_when_bars_hidden);
+        let locked_mode_hint = other.locked_mode_hint.or(self.locked_mode_hint);
 
         Options {
             stacked_pane_list_orientation,
@@ -958,6 +967,7 @@ impl Options {
             bars_hidden_on_start,
             hidden_bars_notification,
             mode_hints_when_bars_hidden,
+            locked_mode_hint,
         }
     }
 
@@ -1114,6 +1124,7 @@ impl Options {
             other.mode_hints_when_bars_hidden,
             self.mode_hints_when_bars_hidden,
         );
+        let locked_mode_hint = merge_bool(other.locked_mode_hint, self.locked_mode_hint);
 
         Options {
             stacked_pane_list_orientation,
@@ -1194,6 +1205,7 @@ impl Options {
             bars_hidden_on_start,
             hidden_bars_notification,
             mode_hints_when_bars_hidden,
+            locked_mode_hint,
         }
     }
 

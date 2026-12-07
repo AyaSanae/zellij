@@ -1961,6 +1961,23 @@ fn route_action_with_origin(
                 ))
                 .with_context(err_context)?;
         },
+        Action::CurrentMode => {
+            senders
+                .send_to_screen(ScreenInstruction::QueryCurrentMode {
+                    client_id,
+                    output_client_id: cli_client_id.unwrap_or(client_id),
+                    completion: Some(NotificationEnd::new(completion_tx)),
+                })
+                .with_context(err_context)?;
+        },
+        Action::LockedModeHint { enabled } => {
+            senders
+                .send_to_screen(ScreenInstruction::ApplyLockedModeHint(
+                    enabled,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
         Action::NewTiledPluginPane {
             plugin: run_plugin,
             pane_name: name,

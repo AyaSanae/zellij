@@ -1232,6 +1232,7 @@ impl From<crate::input::options::Options>
             }),
             hidden_bars_notification: options.hidden_bars_notification,
             mode_hints_when_bars_hidden: options.mode_hints_when_bars_hidden,
+            locked_mode_hint: options.locked_mode_hint,
             show_startup_tips: options.show_startup_tips,
             redact_diagnostics: options.redact_diagnostics,
             show_release_notes: options.show_release_notes,
@@ -1416,6 +1417,7 @@ impl TryFrom<crate::client_server_contract::client_server_contract::Options>
                 .transpose()?,
             hidden_bars_notification: options.hidden_bars_notification,
             mode_hints_when_bars_hidden: options.mode_hints_when_bars_hidden,
+            locked_mode_hint: options.locked_mode_hint,
             show_startup_tips: options.show_startup_tips,
             redact_diagnostics: options.redact_diagnostics,
             show_release_notes: options.show_release_notes,
@@ -1512,6 +1514,8 @@ impl From<crate::input::actions::Action>
             ConfirmAction,
             CopyAction,
             CopyLastCommandOutputAction,
+            CurrentModeAction,
+            LockedModeHintAction,
             CurrentTabInfoAction,
             DenyAction,
             DetachAction,
@@ -2328,6 +2332,12 @@ impl From<crate::input::actions::Action>
             }),
             crate::input::actions::Action::QueryTabNames => {
                 ActionType::QueryTabNames(QueryTabNamesAction {})
+            },
+            crate::input::actions::Action::CurrentMode => {
+                ActionType::CurrentMode(CurrentModeAction {})
+            },
+            crate::input::actions::Action::LockedModeHint { enabled } => {
+                ActionType::LockedModeHint(LockedModeHintAction { enabled })
             },
             crate::input::actions::Action::NewTiledPluginPane {
                 plugin,
@@ -3439,6 +3449,12 @@ impl TryFrom<crate::client_server_contract::client_server_contract::Action>
                 })
             },
             ActionType::QueryTabNames(_) => Ok(crate::input::actions::Action::QueryTabNames),
+            ActionType::CurrentMode(_) => Ok(crate::input::actions::Action::CurrentMode),
+            ActionType::LockedModeHint(locked_mode_hint) => {
+                Ok(crate::input::actions::Action::LockedModeHint {
+                    enabled: locked_mode_hint.enabled,
+                })
+            },
             ActionType::NewTiledPluginPane(new_tiled_plugin_action) => {
                 Ok(crate::input::actions::Action::NewTiledPluginPane {
                     plugin: new_tiled_plugin_action

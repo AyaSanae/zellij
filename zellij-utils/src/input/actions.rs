@@ -515,6 +515,14 @@ pub enum Action {
     },
     /// Query all tab names
     QueryTabNames,
+    /// Print the current client's input mode.
+    /// Returns: the mode name, such as normal, locked or pane
+    CurrentMode,
+    /// Show, hide, or toggle the locked mode hint in the running session.
+    /// `None` toggles the current value. This does not write the config file.
+    LockedModeHint {
+        enabled: Option<bool>,
+    },
     /// Open a new tiled (embedded, non-floating) plugin pane
     /// Returns: Created pane ID (format: plugin_<id>)
     NewTiledPluginPane {
@@ -2156,6 +2164,8 @@ impl Action {
                 }])
             },
             CliAction::QueryTabNames => Ok(vec![Action::QueryTabNames]),
+            CliAction::CurrentMode => Ok(vec![Action::CurrentMode]),
+            CliAction::LockedModeHint { enabled } => Ok(vec![Action::LockedModeHint { enabled }]),
             CliAction::StartOrReloadPlugin { url, configuration } => {
                 let current_dir = get_current_dir();
                 let run_plugin_or_alias = RunPluginOrAlias::from_url(
@@ -3618,6 +3628,31 @@ mod tests {
         let actions = result.unwrap();
         assert_eq!(actions.len(), 1);
         assert!(matches!(actions[0], Action::TogglePanePinned));
+    }
+
+    #[test]
+    fn test_locked_mode_hint_sets_or_toggles() {
+        let set = Action::actions_from_cli(
+            CliAction::LockedModeHint {
+                enabled: Some(false),
+            },
+            Box::new(|| PathBuf::from("/tmp")),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            set,
+            vec![Action::LockedModeHint {
+                enabled: Some(false)
+            }]
+        );
+        let toggle = Action::actions_from_cli(
+            CliAction::LockedModeHint { enabled: None },
+            Box::new(|| PathBuf::from("/tmp")),
+            None,
+        )
+        .unwrap();
+        assert_eq!(toggle, vec![Action::LockedModeHint { enabled: None }]);
     }
 
     #[test]

@@ -360,6 +360,8 @@ message Action {
     ToggleStackListOrientationAction toggle_stack_list_orientation = 194;
     ToggleStackListOrientationByPaneIdAction toggle_stack_list_orientation_by_pane_id = 195;
     DumpDiagnosticsAction dump_diagnostics = 196;
+    CurrentModeAction current_mode = 197;
+    LockedModeHintAction locked_mode_hint = 198;
   }
 }
 
@@ -449,6 +451,11 @@ message OverrideLayoutAction {
   bool apply_only_to_active_tab = 4;
 }
 message QueryTabNamesAction {}
+message CurrentModeAction {}
+message LockedModeHintAction {
+  // Unset toggles the current value.
+  optional bool enabled = 1;
+}
 message BreakPaneAction {}
 message BreakPaneRightAction {}
 message BreakPaneLeftAction {}
@@ -1391,6 +1398,7 @@ message Options {
   optional string stacked_pane_list_orientation = 88;
   optional bool show_setup_screen = 89;
   optional bool redact_diagnostics = 90;
+  optional bool locked_mode_hint = 91;
 }
 
 enum OnForceClose {

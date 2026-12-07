@@ -451,6 +451,8 @@ pub mod action {
         SessionNameInputPayload(::prost::alloc::vec::Vec<u8>),
         #[prost(message, tag="71")]
         BarNamesPayload(super::BarNamesPayload),
+        #[prost(message, tag="72")]
+        LockedModeHintPayload(super::LockedModeHintPayload),
     }
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
@@ -458,6 +460,13 @@ pub mod action {
 pub struct BarNamesPayload {
     #[prost(string, repeated, tag="1")]
     pub bar_names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[allow(clippy::derive_partial_eq_without_eq)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LockedModeHintPayload {
+    /// Unset toggles the current value.
+    #[prost(bool, optional, tag="1")]
+    pub enabled: ::core::option::Option<bool>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -1278,6 +1287,8 @@ pub enum ActionName {
     PasteFromClipboardByPaneId = 154,
     ToggleStackListOrientation = 155,
     ToggleStackListOrientationByPaneId = 156,
+    CurrentMode = 157,
+    LockedModeHint = 158,
 }
 impl ActionName {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1440,6 +1451,8 @@ impl ActionName {
             ActionName::PasteFromClipboardByPaneId => "PasteFromClipboardByPaneId",
             ActionName::ToggleStackListOrientation => "ToggleStackListOrientation",
             ActionName::ToggleStackListOrientationByPaneId => "ToggleStackListOrientationByPaneId",
+            ActionName::CurrentMode => "CurrentMode",
+            ActionName::LockedModeHint => "LockedModeHint",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1599,6 +1612,8 @@ impl ActionName {
             "PasteFromClipboardByPaneId" => Some(Self::PasteFromClipboardByPaneId),
             "ToggleStackListOrientation" => Some(Self::ToggleStackListOrientation),
             "ToggleStackListOrientationByPaneId" => Some(Self::ToggleStackListOrientationByPaneId),
+            "CurrentMode" => Some(Self::CurrentMode),
+            "LockedModeHint" => Some(Self::LockedModeHint),
             _ => None,
         }
     }

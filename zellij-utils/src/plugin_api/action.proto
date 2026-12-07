@@ -261,7 +261,13 @@ message Action {
     SessionPanePayload session_pane_payload = 69;
     bytes session_name_input_payload = 70;
     BarNamesPayload bar_names_payload = 71;
+    LockedModeHintPayload locked_mode_hint_payload = 72;
   }
+}
+
+message LockedModeHintPayload {
+  // Unset toggles the current value.
+  optional bool enabled = 1;
 }
 
 message BarNamesPayload {
@@ -600,6 +606,8 @@ enum ActionName {
     PasteFromClipboardByPaneId = 154;
     ToggleStackListOrientation = 155;
     ToggleStackListOrientationByPaneId = 156;
+    CurrentMode = 157;
+    LockedModeHint = 158;
 }
 
 message Position {

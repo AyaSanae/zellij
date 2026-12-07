@@ -886,6 +886,13 @@ fn describe_entry(key: SettingKey) -> SettingInfo {
             "true",
             Everyone,
         ),
+        SettingKey::LockedModeHint => info(
+            "Locked mode hint",
+            "Show the locked mode's keys in that corner. Other modes still follow the setting above. `zellij action locked-mode-hint` changes it live",
+            Toggle,
+            "true",
+            Everyone,
+        ),
         SettingKey::DefaultMode => info(
             "Default mode",
             "Input mode to return to after each action",
@@ -1913,9 +1920,11 @@ pub fn placement(key: SettingKey) -> (Category, &'static str) {
         PaneFrames | PaneFrameStyle | FrameRoundedCorners | FrameHideSessionName => {
             (C::Appearance, "Pane frames")
         },
-        BarsHiddenOnStart | HiddenBarsNotification | ModeHintsWhenBarsHidden | SessionIndicator => {
-            (C::Appearance, "Bars")
-        },
+        BarsHiddenOnStart
+        | HiddenBarsNotification
+        | ModeHintsWhenBarsHidden
+        | LockedModeHint
+        | SessionIndicator => (C::Appearance, "Bars"),
         StyledUnderlines | Osc8Hyperlinks | GraphemeClusters => (C::Appearance, "Text"),
         FrameBorderStyle
         | FrameBorderTop

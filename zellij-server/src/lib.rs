@@ -1473,6 +1473,11 @@ impl SessionMetaData {
                 ));
             let _ = self
                 .senders
+                .send_to_screen(ScreenInstruction::SetLockedModeHint(
+                    new_config.options.locked_mode_hint.unwrap_or(true),
+                ));
+            let _ = self
+                .senders
                 .send_to_screen(ScreenInstruction::SetAttentionConfig(
                     new_config.attention.clone(),
                 ));

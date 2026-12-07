@@ -125,6 +125,16 @@ impl Screen {
             self.update_mode_hints(client_id);
         }
     }
+    /// `None` toggles. Returns whether the value changed.
+    pub fn set_locked_mode_hint(&mut self, enabled: Option<bool>) -> bool {
+        let enabled = enabled.unwrap_or(!self.locked_mode_hint);
+        if self.locked_mode_hint == enabled {
+            return false;
+        }
+        self.locked_mode_hint = enabled;
+        self.update_mode_hints_for_all_clients();
+        true
+    }
     fn mode_hints_wanted(&self, client_id: ClientId) -> bool {
         if !self.mode_hints_when_bars_hidden || self.hidden_bars.is_empty() {
             return false;
@@ -136,6 +146,9 @@ impl Screen {
             .base_mode
             .unwrap_or_else(|| self.base_input_mode());
         if mode_info.mode == base_mode || mode_info.mode == InputMode::Prompt {
+            return false;
+        }
+        if mode_info.mode == InputMode::Locked && !self.locked_mode_hint {
             return false;
         }
         let Ok(tab) = self.get_active_tab(client_id) else {

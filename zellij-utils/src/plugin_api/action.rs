@@ -24,6 +24,7 @@ pub use super::generated_api::api::{
         KeyModifier as ProtobufKeyModifier,
         KeyWithModifier as ProtobufKeyWithModifier,
         LaunchOrFocusPluginPayload,
+        LockedModeHintPayload,
         LayoutConstraint as ProtobufLayoutConstraint,
         LayoutConstraintFloatingPair as ProtobufLayoutConstraintFloatingPair,
         LayoutConstraintTiledPair as ProtobufLayoutConstraintTiledPair,
@@ -1101,6 +1102,19 @@ impl TryFrom<ProtobufAction> for Action {
             Some(ProtobufActionName::QueryTabNames) => match protobuf_action.optional_payload {
                 Some(_) => Err("QueryTabNames should not have a payload"),
                 None => Ok(Action::QueryTabNames),
+            },
+            Some(ProtobufActionName::CurrentMode) => match protobuf_action.optional_payload {
+                Some(_) => Err("CurrentMode should not have a payload"),
+                None => Ok(Action::CurrentMode),
+            },
+            Some(ProtobufActionName::LockedModeHint) => match protobuf_action.optional_payload {
+                Some(OptionalPayload::LockedModeHintPayload(payload)) => {
+                    Ok(Action::LockedModeHint {
+                        enabled: payload.enabled,
+                    })
+                },
+                None => Ok(Action::LockedModeHint { enabled: None }),
+                Some(_) => Err("Wrong payload for Action::LockedModeHint"),
             },
             Some(ProtobufActionName::NewTiledPluginPane) => {
                 match protobuf_action.optional_payload {
@@ -2401,6 +2415,18 @@ impl TryFrom<Action> for ProtobufAction {
             Action::QueryTabNames => Ok(ProtobufAction {
                 name: ProtobufActionName::QueryTabNames as i32,
                 optional_payload: None,
+            }),
+            Action::CurrentMode => Ok(ProtobufAction {
+                name: ProtobufActionName::CurrentMode as i32,
+                optional_payload: None,
+            }),
+            Action::LockedModeHint { enabled } => Ok(ProtobufAction {
+                name: ProtobufActionName::LockedModeHint as i32,
+                optional_payload: enabled.map(|enabled| {
+                    OptionalPayload::LockedModeHintPayload(LockedModeHintPayload {
+                        enabled: Some(enabled),
+                    })
+                }),
             }),
             Action::NewTiledPluginPane {
                 plugin: run_plugin,

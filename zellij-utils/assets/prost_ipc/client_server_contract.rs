@@ -552,6 +552,10 @@ pub mod action {
         ToggleStackListOrientationByPaneId(super::ToggleStackListOrientationByPaneIdAction),
         #[prost(message, tag="196")]
         DumpDiagnostics(super::DumpDiagnosticsAction),
+        #[prost(message, tag="197")]
+        CurrentMode(super::CurrentModeAction),
+        #[prost(message, tag="198")]
+        LockedModeHint(super::LockedModeHintAction),
     }
 }
 // Action message definitions (all 92 variants)
@@ -830,6 +834,17 @@ pub struct OverrideLayoutAction {
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct QueryTabNamesAction {
+}
+#[allow(clippy::derive_partial_eq_without_eq)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CurrentModeAction {
+}
+#[allow(clippy::derive_partial_eq_without_eq)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LockedModeHintAction {
+    /// Unset toggles the current value.
+    #[prost(bool, optional, tag="1")]
+    pub enabled: ::core::option::Option<bool>,
 }
 #[allow(clippy::derive_partial_eq_without_eq)]
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -2364,6 +2379,8 @@ pub struct Options {
     pub show_setup_screen: ::core::option::Option<bool>,
     #[prost(bool, optional, tag="90")]
     pub redact_diagnostics: ::core::option::Option<bool>,
+    #[prost(bool, optional, tag="91")]
+    pub locked_mode_hint: ::core::option::Option<bool>,
 }
 /// Pane-targeting action messages
 #[allow(clippy::derive_partial_eq_without_eq)]

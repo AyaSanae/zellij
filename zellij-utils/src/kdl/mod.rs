@@ -154,6 +154,7 @@ pub fn action_without_arguments(
         "PreviousSwapLayout" => Ok(Action::PreviousSwapLayout),
         "NextSwapLayout" => Ok(Action::NextSwapLayout),
         "Clear" => Ok(Action::ClearScreen),
+        "CurrentMode" => Ok(Action::CurrentMode),
         _ => Err(ConfigError::new_kdl_error(
             format!("Unsupported action: {:?}", action_name),
             action_node.span().offset(),
@@ -878,6 +879,14 @@ impl Action {
                 Some(node)
             },
             Action::ShowBars => Some(KdlNode::new("ShowBars")),
+            Action::CurrentMode => Some(KdlNode::new("CurrentMode")),
+            Action::LockedModeHint { enabled } => {
+                let mut node = KdlNode::new("LockedModeHint");
+                if let Some(enabled) = enabled {
+                    node.push(KdlValue::Bool(*enabled));
+                }
+                Some(node)
+            },
             Action::CloseFocus => Some(KdlNode::new("CloseFocus")),
             Action::PaneNameInput { input: bytes } => {
                 let mut node = KdlNode::new("PaneNameInput");
@@ -1953,6 +1962,22 @@ impl TryFrom<(&KdlNode, &Options)> for Action {
                 }
             },
             "ShowBars" => parse_kdl_action_arguments!(action_name, action_arguments, kdl_action),
+            "CurrentMode" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "LockedModeHint" => match action_arguments.first() {
+                None => Ok(Action::LockedModeHint { enabled: None }),
+                Some(entry) => match entry.value().as_bool() {
+                    Some(enabled) => Ok(Action::LockedModeHint {
+                        enabled: Some(enabled),
+                    }),
+                    None => Err(ConfigError::new_kdl_error(
+                        "LockedModeHint expects true, false, or no argument".into(),
+                        entry.span().offset(),
+                        entry.span().len(),
+                    )),
+                },
+            },
             "CloseFocus" => parse_kdl_action_arguments!(action_name, action_arguments, kdl_action),
             "UndoRenamePane" => {
                 parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
@@ -3588,6 +3613,9 @@ impl Options {
         let mode_hints_when_bars_hidden =
             kdl_property_first_arg_as_bool_or_error!(kdl_options, "mode_hints_when_bars_hidden")
                 .map(|(v, _)| v);
+        let locked_mode_hint =
+            kdl_property_first_arg_as_bool_or_error!(kdl_options, "locked_mode_hint")
+                .map(|(v, _)| v);
 
         Ok(Options {
             simplified_ui,
@@ -3668,6 +3696,7 @@ impl Options {
             bars_hidden_on_start,
             hidden_bars_notification,
             mode_hints_when_bars_hidden,
+            locked_mode_hint,
         })
     }
     pub fn from_string(stringified_keybindings: &String) -> Result<Self, ConfigError> {
@@ -5814,6 +5843,18 @@ impl Options {
             add_comments,
         )
     }
+    fn locked_mode_hint_to_kdl(&self, add_comments: bool) -> Option<KdlNode> {
+        Self::bool_option_to_kdl(
+            "locked_mode_hint",
+            self.locked_mode_hint,
+            &[
+                "// Whether to show the locked mode's keys in that corner. Other modes still follow mode_hints_when_bars_hidden",
+                "// default is true",
+            ],
+            false,
+            add_comments,
+        )
+    }
     pub fn to_kdl(&self, add_comments: bool) -> Vec<KdlNode> {
         let mut nodes = vec![];
         if let Some(simplified_ui_node) = self.simplified_ui_to_kdl(add_comments) {
@@ -6057,6 +6098,9 @@ impl Options {
             nodes.push(node);
         }
         if let Some(node) = self.mode_hints_when_bars_hidden_to_kdl(add_comments) {
+            nodes.push(node);
+        }
+        if let Some(node) = self.locked_mode_hint_to_kdl(add_comments) {
             nodes.push(node);
         }
         nodes
@@ -11531,11 +11575,39 @@ fn run_with_background_parses_and_is_written_back() {
 }
 
 #[test]
+fn locked_mode_hint_action_round_trips_through_kdl() {
+    for (text, expected) in [
+        ("LockedModeHint", Action::LockedModeHint { enabled: None }),
+        (
+            "LockedModeHint true",
+            Action::LockedModeHint {
+                enabled: Some(true),
+            },
+        ),
+        (
+            "LockedModeHint false",
+            Action::LockedModeHint {
+                enabled: Some(false),
+            },
+        ),
+    ] {
+        let document: KdlDocument = text.parse().unwrap();
+        let node = document.nodes().first().unwrap();
+        let action = Action::try_from((node, &Options::default())).unwrap();
+        assert_eq!(action, expected);
+        let written = action.to_kdl().unwrap();
+        let reparsed = Action::try_from((&written, &Options::default())).unwrap();
+        assert_eq!(reparsed, expected);
+    }
+}
+
+#[test]
 fn hidden_bars_options_round_trip_through_kdl() {
     let fake_config = r##"
         bars_hidden_on_start "tab-bar" "status-bar"
         hidden_bars_notification false
         mode_hints_when_bars_hidden false
+        locked_mode_hint false
     "##;
     let document: KdlDocument = fake_config.parse().unwrap();
     let options = Options::from_kdl(&document).unwrap();
@@ -11545,6 +11617,7 @@ fn hidden_bars_options_round_trip_through_kdl() {
     );
     assert_eq!(options.hidden_bars_notification, Some(false));
     assert_eq!(options.mode_hints_when_bars_hidden, Some(false));
+    assert_eq!(options.locked_mode_hint, Some(false));
     let mut serialized = Options::to_kdl(&options, false);
     let mut fake_document = KdlDocument::new();
     fake_document.nodes_mut().append(&mut serialized);

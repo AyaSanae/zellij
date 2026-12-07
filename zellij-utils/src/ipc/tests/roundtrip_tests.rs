@@ -582,6 +582,7 @@ fn test_client_messages() {
                 ])),
                 hidden_bars_notification: Some(false),
                 mode_hints_when_bars_hidden: Some(true),
+                locked_mode_hint: Some(false),
             }),
             layout: None,
             terminal_window_size: Size { rows: 80, cols: 42 },
@@ -2867,6 +2868,26 @@ fn test_client_messages() {
         action: Action::ApplyFloatingSwapLayout {
             name: "staggered".to_owned()
         },
+        terminal_id: Some(1),
+        client_id: Some(100),
+        is_cli_client: true,
+    });
+    test_client_roundtrip!(ClientToServerMsg::Action {
+        action: Action::LockedModeHint { enabled: None },
+        terminal_id: Some(1),
+        client_id: Some(100),
+        is_cli_client: true,
+    });
+    test_client_roundtrip!(ClientToServerMsg::Action {
+        action: Action::LockedModeHint {
+            enabled: Some(false)
+        },
+        terminal_id: Some(1),
+        client_id: Some(100),
+        is_cli_client: true,
+    });
+    test_client_roundtrip!(ClientToServerMsg::Action {
+        action: Action::CurrentMode,
         terminal_id: Some(1),
         client_id: Some(100),
         is_cli_client: true,

@@ -175,6 +175,14 @@ context_menu {
 //
 // mode_hints_when_bars_hidden false
 
+// While that corner hint is on, still show it for locked mode. Set this to
+// false to hide only the locked hint and keep the hints for every other mode.
+// Change it in a running session with `zellij action locked-mode-hint false`,
+// `true`, or no argument to toggle. That does not write this file.
+// Default: true
+//
+// locked_mode_hint false
+
 // An extra key that stops typing into a live view of a pane (in the inbox or a
 // mirror) and gives the keys back to the plugin showing it. Alt Enter, the
 // inbox key or a click outside always do it. A key repeated, eg. "Esc Esc",

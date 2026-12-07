@@ -5692,6 +5692,7 @@ setting_keys! {
     BarsHiddenOnStart => (TopLevel, "bars_hidden_on_start", false, Text),
     HiddenBarsNotification => (TopLevel, "hidden_bars_notification", false, Flag),
     ModeHintsWhenBarsHidden => (TopLevel, "mode_hints_when_bars_hidden", false, Flag),
+    LockedModeHint => (TopLevel, "locked_mode_hint", false, Flag),
     FrameRoundedCorners => (PaneFrames, "rounded_corners", false, Flag),
     FrameHideSessionName => (PaneFrames, "hide_session_name", false, Flag),
     FrameBorderStyle => (PaneFrames, "border_style", false, Text),

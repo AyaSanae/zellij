@@ -734,6 +734,11 @@ pub enum ScreenInstruction {
         Option<NotificationEnd>,
     ),
     QueryTabNames(ClientId, Option<NotificationEnd>),
+    QueryCurrentMode {
+        client_id: ClientId,
+        output_client_id: ClientId,
+        completion: Option<NotificationEnd>,
+    },
     NewTiledPluginPane(
         RunPluginOrAlias,
         Option<String>,
@@ -1013,6 +1018,8 @@ pub enum ScreenInstruction {
     HideBarByPaneId(PaneId, ClientId, Option<NotificationEnd>),
     SetHiddenBarsNotification(bool),
     SetModeHintsWhenBarsHidden(bool),
+    SetLockedModeHint(bool),
+    ApplyLockedModeHint(Option<bool>, Option<NotificationEnd>),
     SetGraphemeClusters(bool),
     GetSessionPreview {
         tab_index: Option<usize>,
@@ -1496,6 +1503,7 @@ impl From<&ScreenInstruction> for ScreenContext {
             ScreenInstruction::OverrideLayout(..) => ScreenContext::OverrideLayout,
             ScreenInstruction::OverrideLayoutComplete(..) => ScreenContext::OverrideLayoutComplete,
             ScreenInstruction::QueryTabNames(..) => ScreenContext::QueryTabNames,
+            ScreenInstruction::QueryCurrentMode { .. } => ScreenContext::QueryCurrentMode,
             ScreenInstruction::NewTiledPluginPane(..) => ScreenContext::NewTiledPluginPane,
             ScreenInstruction::NewFloatingPluginPane(..) => ScreenContext::NewFloatingPluginPane,
             ScreenInstruction::StartOrReloadPluginPane(..) => {
@@ -1644,6 +1652,8 @@ impl From<&ScreenInstruction> for ScreenContext {
             ScreenInstruction::SetModeHintsWhenBarsHidden(..) => {
                 ScreenContext::SetModeHintsWhenBarsHidden
             },
+            ScreenInstruction::SetLockedModeHint(..) => ScreenContext::SetLockedModeHint,
+            ScreenInstruction::ApplyLockedModeHint(..) => ScreenContext::ApplyLockedModeHint,
             ScreenInstruction::SetGraphemeClusters(..) => ScreenContext::SetGraphemeClusters,
             ScreenInstruction::GetSessionPreview { .. } => ScreenContext::GetSessionPreview,
             ScreenInstruction::GetSessionAttention { .. } => ScreenContext::GetSessionAttention,
@@ -2182,6 +2192,7 @@ pub(crate) struct Screen {
     pub(crate) hidden_bars: HiddenBars,
     pub(crate) hidden_bars_notification: bool,
     pub(crate) mode_hints_when_bars_hidden: bool,
+    pub(crate) locked_mode_hint: bool,
     pub(crate) mode_hints_requested: HashSet<ClientId>,
     grapheme_clusters: bool,
     pub(crate) on_quit: zellij_utils::input::options::OnQuit,
@@ -2565,6 +2576,7 @@ impl Screen {
             hidden_bars: HiddenBars::default(),
             hidden_bars_notification: true,
             mode_hints_when_bars_hidden: true,
+            locked_mode_hint: true,
             mode_hints_requested: HashSet::new(),
             grapheme_clusters: false,
             on_quit: Default::default(),
@@ -11153,6 +11165,7 @@ pub(crate) fn screen_thread_main(
         .unwrap_or_default();
     screen.hidden_bars_notification = config_options.hidden_bars_notification.unwrap_or(true);
     screen.mode_hints_when_bars_hidden = config_options.mode_hints_when_bars_hidden.unwrap_or(true);
+    screen.locked_mode_hint = config_options.locked_mode_hint.unwrap_or(true);
     screen.set_host_notification_protocol(host_notification_protocol);
     screen
         .attention
@@ -14028,6 +14041,22 @@ pub(crate) fn screen_thread_main(
                     completion_tx,
                 ))?;
             },
+            ScreenInstruction::QueryCurrentMode {
+                client_id,
+                output_client_id,
+                completion,
+            } => {
+                let mode = screen
+                    .mode_info
+                    .get(&client_id)
+                    .map(|mode_info| mode_info.mode)
+                    .unwrap_or_else(|| screen.base_input_mode());
+                screen.bus.senders.send_to_server(ServerInstruction::Log(
+                    vec![zellij_utils::session_events::input_mode_name(mode)],
+                    output_client_id,
+                    completion,
+                ))?;
+            },
             ScreenInstruction::NewTiledPluginPane(
                 run_plugin,
                 pane_title,
@@ -15743,6 +15772,16 @@ pub(crate) fn screen_thread_main(
                 screen.mode_hints_when_bars_hidden = enabled;
                 screen.update_mode_hints_for_all_clients();
                 screen.render(None)?;
+            },
+            ScreenInstruction::SetLockedModeHint(enabled) => {
+                if screen.set_locked_mode_hint(Some(enabled)) {
+                    screen.render(None)?;
+                }
+            },
+            ScreenInstruction::ApplyLockedModeHint(enabled, _completion) => {
+                if screen.set_locked_mode_hint(enabled) {
+                    screen.render(None)?;
+                }
             },
             ScreenInstruction::SetGraphemeClusters(enabled) => {
                 screen.update_grapheme_clusters(enabled);

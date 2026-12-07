@@ -2005,6 +2005,23 @@ pub enum CliAction {
     },
     /// Query all tab names
     QueryTabNames,
+    /// Print the current client's input mode
+    ///
+    /// Returns: the mode name, such as normal, locked or pane, on stdout.
+    /// The client is the one that last pressed a key in this session.
+    CurrentMode,
+    /// Show, hide, or toggle the locked mode hint in this session
+    ///
+    /// true shows the locked mode's keys in the corner while bars are hidden.
+    /// false hides only that hint; other modes still follow
+    /// mode_hints_when_bars_hidden. With no argument, toggles the current
+    /// value. This changes the running session and is not written to the
+    /// config file.
+    LockedModeHint {
+        /// true shows the hint, false hides it. Omit to toggle
+        #[clap(value_name = "TRUE|FALSE")]
+        enabled: Option<bool>,
+    },
     StartOrReloadPlugin {
         url: String,
         #[clap(short, long, value_parser)]
@@ -2530,6 +2547,34 @@ mod tests {
             ),
             other => panic!("Expected DumpDiagnostics, got {:?}", other),
         }
+    }
+
+    #[test]
+    fn locked_mode_hint_action_sets_or_toggles() {
+        let parse = |args: &[&str]| {
+            let mut full = vec!["action", "locked-mode-hint"];
+            full.extend(args);
+            match try_parse(&full).unwrap().command {
+                Some(Command::Action(action)) => *action,
+                other => panic!("Expected an action, got {:?}", other),
+            }
+        };
+        assert!(matches!(
+            parse(&[]),
+            CliAction::LockedModeHint { enabled: None }
+        ));
+        assert!(matches!(
+            parse(&["false"]),
+            CliAction::LockedModeHint {
+                enabled: Some(false)
+            }
+        ));
+        assert!(matches!(
+            parse(&["true"]),
+            CliAction::LockedModeHint {
+                enabled: Some(true)
+            }
+        ));
     }
 
     #[test]

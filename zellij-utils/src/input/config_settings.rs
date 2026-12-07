@@ -181,6 +181,7 @@ fn option_values(options: &Options, values: &mut BTreeMap<SettingKey, Option<Str
         bars_hidden_on_start,
         hidden_bars_notification,
         mode_hints_when_bars_hidden,
+        locked_mode_hint,
     } = options;
     let entries = [
         (SettingKey::SimplifiedUi, display_text(simplified_ui)),
@@ -391,6 +392,7 @@ fn option_values(options: &Options, values: &mut BTreeMap<SettingKey, Option<Str
             SettingKey::ModeHintsWhenBarsHidden,
             display_text(mode_hints_when_bars_hidden),
         ),
+        (SettingKey::LockedModeHint, display_text(locked_mode_hint)),
     ];
     values.extend(entries);
 }
@@ -1046,6 +1048,7 @@ pub fn copy_setting(target: &mut Config, source: &Config, key: SettingKey) {
         SettingKey::ModeHintsWhenBarsHidden => {
             options.mode_hints_when_bars_hidden = from.mode_hints_when_bars_hidden
         },
+        SettingKey::LockedModeHint => options.locked_mode_hint = from.locked_mode_hint,
         SettingKey::FrameRoundedCorners => frames.rounded_corners = from_frames.rounded_corners,
         SettingKey::FrameHideSessionName => {
             frames.hide_session_name = from_frames.hide_session_name
